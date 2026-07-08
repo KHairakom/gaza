@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شوارع غزة - لعبة لوحية فلسطينية فاخرة</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Main Calligraphic Header -->
+    <header>
+        <div class="logo-container">
+            <!-- Gaza City & Calligraphy Logo Icon -->
+            <svg class="logo-icon" viewBox="0 0 24 24">
+                <path d="M12 2c0 4 2 6 5 6-3 0-5 2-5 5s2 4 4 4c-3 0-4-2-4-5v8h-2V14c0 3-1 5-4 5 2 0 4-1 4-4s-2-5-5-5c3 0 5-2 5-6zm0 0c0 4-2 6-5 6 3 0 5 2 5 5"/>
+            </svg>
+            <div class="title-ar">شوارع غزة</div>
+        </div>
+        <div class="nav-buttons">
+            <button onclick="showModal('settings-modal')">⚙️ الإعدادات</button>
+            <button onclick="triggerSave()">💾 حفظ اللعبة</button>
+            <button onclick="triggerLoad()">📂 تحميل اللعبة</button>
+            <button onclick="triggerUndo()" style="border-color: #e67e22; color: #e67e22;">↩️ تراجع</button>
+        </div>
+    </header>
+
+    <!-- LOBBY / SETUP SCREEN -->
+    <div id="lobby-screen" class="screen active">
+        <div class="lobby-card">
+            <div class="lobby-title-section">
+                <h1>شوارع غزة</h1>
+                <p>لعبة ذكاء وتداول عقاري مستوحاة من ثقافة غزة العزة وشوارعها العريقة</p>
+            </div>
+
+            <!-- Mode Selector -->
+            <div>
+                <div class="lobby-section-title">🎮 نمط اللعب</div>
+                <div class="mode-selector">
+                    <div class="mode-btn active" onclick="setGameMode('single', this)">
+                        <span class="mode-icon">👤</span>
+                        <span class="mode-name">لعب فردي</span>
+                        <span class="mode-desc">ضد الذكاء الاصطناعي</span>
+                    </div>
+                    <div class="mode-btn" onclick="setGameMode('local', this)">
+                        <span class="mode-icon">👥</span>
+                        <span class="mode-name">لعب جماعي محلي</span>
+                        <span class="mode-desc">من 2 إلى 6 لاعبين</span>
+                    </div>
+                    <div class="mode-btn" onclick="setGameMode('online', this)">
+                        <span class="mode-icon">🌐</span>
+                        <span class="mode-name">غرفة محاكاة أونلاين</span>
+                        <span class="mode-desc">لعب افتراضي عبر الشبكة</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Players Configurator -->
+            <div>
+                <div class="lobby-section-title">👥 تهيئة اللاعبين</div>
+                <div id="players-config-container">
+                    <!-- Dynamic player rows here -->
+                </div>
+            </div>
+
+            <button class="primary" style="padding: 15px; font-size: 18px; justify-content: center;" onclick="startGame()">🚀 ابدأ المغامرة الآن</button>
+        </div>
+    </div>
+
+    <!-- GAMEPLAY SCREEN -->
+    <div id="game-screen" class="screen">
+        <!-- Right Side: Scoreboard & Player List -->
+        <div class="side-panel" style="order: 3;">
+            <div class="panel-header">
+                <span>📊 قائمة المتنافسين</span>
+                <span id="turn-display-badge" style="font-size: 11px; background: var(--primary-gold); color: #000; padding: 2px 6px; border-radius: 4px; font-weight: bold;">دور: -</span>
+            </div>
+            <div class="panel-content" id="players-list-ui">
+                <!-- Players score cards will render here -->
+            </div>
+        </div>
+
+        <!-- Center: Interactive Game Board -->
+        <div class="board-container">
+            <div class="board-wrapper">
+                <!-- Dynamic grid generated via JS -->
+                <div class="board-grid" id="board-grid">
+                    <!-- 40 tiles go here -->
+                    
+                    <!-- Center Area -->
+                    <div class="board-center">
+                        <!-- SVG background Gaza skyline -->
+                        <svg class="center-skyline-bg" viewBox="0 0 800 400" preserveAspectRatio="none">
+                            <path d="M 0 400 L 0 350 L 50 350 L 50 300 L 80 300 L 80 320 L 120 320 L 120 280 L 150 280 L 150 340 L 200 340 L 200 250 L 230 250 L 230 290 L 260 290 L 260 350 L 300 350 L 300 200 L 340 200 L 340 220 L 370 220 L 370 300 L 410 300 L 410 180 A 40 40 0 0 1 490 180 L 490 320 L 520 320 L 520 260 L 560 260 L 560 300 L 600 300 L 600 240 L 650 240 L 650 340 L 700 340 L 700 290 L 750 290 L 750 350 L 800 350 L 800 400 Z" fill="var(--primary-gold)" />
+                        </svg>
+                        
+                        <div class="center-content">
+                            <div>
+                                <div class="center-title-ar">شوارع غزة</div>
+                                <div class="center-calligraphy">وَأَعِدُّوا لَهُمْ مَا اسْتَطَعْتُمْ مِنْ قُوَّةٍ</div>
+                            </div>
+
+                            <!-- Dice and Roll Action -->
+                            <div class="action-hud">
+                                <div class="dice-container" id="dice-container-ui">
+                                    <div class="die" id="die1">1</div>
+                                    <div class="die" id="die2">1</div>
+                                </div>
+                                <button class="active-action-btn" id="main-roll-btn" onclick="triggerRoll()">🎲 إرمِ النرد</button>
+                            </div>
+
+                            <!-- Card Decks visual -->
+                            <div class="decks-container">
+                                <div class="deck-slot" onclick="triggerManualCardDraw('chance')">
+                                    <div class="deck-card-back deck-chance">بطاقات الفرصة</div>
+                                </div>
+                                <div class="deck-slot" onclick="triggerManualCardDraw('community')">
+                                    <div class="deck-card-back deck-community">بطاقات المجتمع</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Canvas for golden victory particles -->
+                        <canvas id="particle-canvas" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index: 10;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left Side: Live Activity Log & Trade triggers -->
+        <div class="side-panel" style="order: 1;">
+            <div class="panel-header">
+                <span>📜 سجل المعاملات والأحداث</span>
+                <button onclick="showQuickTrade()" style="padding: 2px 8px; font-size: 11px;">🤝 تبادل</button>
+            </div>
+            <div class="panel-content" id="log-feed-ui" style="gap: 5px;">
+                <!-- Logs rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALS & DIALOG OVERLAYS                   -->
+    <!-- ========================================== -->
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>⚙️ الإعدادات العامة</span>
+                <button class="modal-close" onclick="closeModal('settings-modal')">&times;</button>
+            </div>
+            <div class="settings-group">
+                <div class="settings-toggle">
+                    <label>🎵 المؤثرات الصوتية (SFX)</label>
+                    <input type="checkbox" id="setting-sfx" checked onchange="toggleSFX(this.checked)">
+                </div>
+            </div>
+            <div class="settings-group">
+                <div class="settings-toggle">
+                    <label>🗣️ الدليل الصوتي الناطق باللغة العربية</label>
+                    <input type="checkbox" id="setting-voice" checked onchange="toggleVoice(this.checked)">
+                </div>
+            </div>
+            <div class="settings-group">
+                <label>🎨 السمة البصرية</label>
+                <select id="setting-theme" class="player-type-select" onchange="changeTheme(this.value)">
+                    <option value="dark">أخضر ملكي داكن (افتراضي)</option>
+                    <option value="classic">زيتوني فلسطيني كلاسيكي</option>
+                    <option value="light">وضع الإنارة</option>
+                </select>
+            </div>
+            <button class="primary" style="margin-top: 15px;" onclick="closeModal('settings-modal')">موافق</button>
+        </div>
+    </div>
+
+    <!-- Property Card Modal -->
+    <div id="property-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span id="prop-modal-title">تفاصيل العقار</span>
+                <button class="modal-close" onclick="closeModal('property-modal')">&times;</button>
+            </div>
+            <div id="property-card-content">
+                <!-- Dynamic property sheet here -->
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 10px;" id="property-actions-row">
+                <button class="primary" id="btn-buy-prop" onclick="confirmPropertyPurchase()">شراء العقار</button>
+                <button id="btn-auction-prop" onclick="confirmPropertyAuction()">عرض في المزاد</button>
+                <button id="btn-build-prop" onclick="manageBuilds()">شراء منازل</button>
+                <button id="btn-mortgage-prop" onclick="manageMortgage()">رهن العقار</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Draw Announcement Modal -->
+    <div id="card-modal" class="modal-overlay">
+        <div class="modal-box" style="background: transparent; border: none; box-shadow: none;">
+            <div id="card-draw-container">
+                <!-- Card content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Trading Modal -->
+    <div id="trade-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 650px;">
+            <div class="modal-header">
+                <span>🤝 تبادل وتداول عقاري</span>
+                <button class="modal-close" onclick="closeModal('trade-modal')">&times;</button>
+            </div>
+            
+            <div style="margin-bottom: 10px;">
+                <label>اختر اللاعب الشريك:</label>
+                <select id="trade-target-select" class="player-type-select" style="width: 100%;" onchange="rebuildTradePanel()">
+                    <!-- Options populated via JS -->
+                </select>
+            </div>
+
+            <div class="trade-columns">
+                <!-- My Offer -->
+                <div class="trade-player-section">
+                    <h3 style="font-size: 14px; color: var(--primary-gold);" id="trade-proposer-name">عرضك أنت</h3>
+                    <input type="number" id="trade-my-cash" class="trade-cash-input" placeholder="شيكل معروض" value="0">
+                    <div class="trade-assets-list" id="trade-my-assets-list">
+                        <!-- My properties checkboxes -->
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: center; font-size: 24px;">🔄</div>
+
+                <!-- Opponent Request -->
+                <div class="trade-player-section">
+                    <h3 style="font-size: 14px; color: var(--primary-gold);" id="trade-target-name">طلبك من الشريك</h3>
+                    <input type="number" id="trade-target-cash" class="trade-cash-input" placeholder="شيكل مطلوب" value="0">
+                    <div class="trade-assets-list" id="trade-target-assets-list">
+                        <!-- Opponent properties checkboxes -->
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="primary" onclick="submitTradeProposal()">تقديم العرض</button>
+                <button onclick="closeModal('trade-modal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trade Offer Receipt (AI or other player proposes to Human) -->
+    <div id="trade-offer-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>🤝 عرض صفقة تبادل واردة!</span>
+            </div>
+            <div id="trade-offer-text" style="font-size: 14px; line-height: 1.6;">
+                <!-- Description of offer -->
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="primary" onclick="acceptIncomingTrade()">قبول الصفقة</button>
+                <button style="background: var(--accent-red); color: white;" onclick="rejectIncomingTrade()">رفض الصفقة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auction Modal -->
+    <div id="auction-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>🔨 المزاد العلني على العقار</span>
+            </div>
+            <div class="auction-info">
+                <h2 id="auction-tile-name" style="color: var(--primary-gold);">اسم العقار</h2>
+                <div style="font-size: 14px; margin-top: 5px;">السعر الحالي</div>
+                <div class="auction-current-price" id="auction-price-val">10 شيكل</div>
+                <div style="font-size: 11px; color: var(--text-muted);" id="auction-highest-bidder-name">لا يوجد مزايدين بعد</div>
+            </div>
+
+            <div class="auction-grid" id="auction-bidders-container">
+                <!-- Bidders list with actions -->
+            </div>
+
+            <!-- Manual bid input for active human turn -->
+            <div style="display: flex; gap: 10px; margin-top: 10px;" id="auction-manual-bid-row">
+                <input type="number" id="manual-bid-amount" class="trade-cash-input" style="flex: 1;" placeholder="أدخل مبلغ المزايدة">
+                <button class="primary" onclick="submitManualBid()">زايد</button>
+                <button style="background: var(--accent-red);" onclick="submitManualFold()">انسحب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Builds Modal (House upgrades) -->
+    <div id="build-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>🏡 إدارة وتشييد العقارات</span>
+                <button class="modal-close" onclick="closeModal('build-modal')">&times;</button>
+            </div>
+            <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">ابنِ منازل أو فنادق لزيادة إيجار العقارات التي تمتلك كامل مجموعتها اللونية.</p>
+            <div class="build-list" id="build-properties-list">
+                <!-- Properties owned with house control actions -->
+            </div>
+            <button class="primary" style="margin-top: 15px;" onclick="closeModal('build-modal')">حفظ وإغلاق</button>
+        </div>
+    </div>
+
+    <!-- Bankruptcy & Debt Solver Modal -->
+    <div id="bankruptcy-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header" style="color: var(--accent-red);">
+                <span>⚠️ تسوية العجز المالي والإفلاس</span>
+            </div>
+            <div style="font-size: 14px; line-height: 1.6;">
+                أنت في وضع عجز مالي! رصيدك الحالي أقل من صفر شيكل. يجب عليك رهن عقاراتك أو بيع المنازل لتسوية الديون المستحقة لتفادي إعلان الإفلاس والخروج من اللعبة.
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                <button class="primary" onclick="showBuildsFromBankruptcy()">🏡 إدارة وبيع البيوت</button>
+                <button class="primary" onclick="showQuickTrade()">🤝 عرض صفقة تبادل مع لاعب آخر</button>
+                <button style="background: var(--accent-red); color: white;" onclick="confirmBankruptcyDeclaration()">💥 إعلان الإفلاس والانسحاب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SCRIPTS LOADING & ORCHESTRATION            -->
+    <!-- ========================================== -->
+    <script src="sound.js"></script>
+    <script src="game.js"></script>
+    
+    <script>
+        // Token SVGs definition dictionary
+        const TokenSVGs = {
+            "🕊️": `<svg class="token-svg" viewBox="0 0 24 24" style="width:100%;height:100%;fill:currentColor;"><path d="M22 2c0 0-4 1-6 3s-3 4-3 4l-3-1-3 3 4 2-2 2-2-2-2 2 4 4 2-2-2-2 2-2 2 4 3-3-1-3s2-1 4-3 3-6 3-6z"/></svg>`,
+            "📖": `<svg class="token-svg" viewBox="0 0 24 24" style="width:100%;height:100%;fill:currentColor;"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM3 5h8v14H3V5zm18 14h-8V5h8v14z"/></svg>`,
+            "🔑": `<svg class="token-svg" viewBox="0 0 24 24" style="width:100%;height:100%;fill:currentColor;"><path d="M7 10a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm0-4a1 1 0 1 0 1 1 1 1 0 0 0-1-1zm14 1h-8.18a5 5 0 1 0-1.64 3.25L13 12v3h2v-2h2v2h2v-5.25A1 1 0 0 0 21 7z"/></svg>`,
+            "🕌": `<svg class="token-svg" viewBox="0 0 24 24" style="width:100%;height:100%;fill:currentColor;"><path d="M12 2C7.03 2 3 6.03 3 11v2h18v-2c0-4.97-4.03-9-9-9zm0 2c3.87 0 7 3.13 7 7H5c0-3.87 3.13-7 7-7zM2 16h20v2H2zm0 4h20v2H2z"/></svg>`,
+            "🌴": `<svg class="token-svg" viewBox="0 0 24 24" style="width:100%;height:100%;fill:currentColor;"><path d="M12 2c0 4 2 6 5 6-3 0-5 2-5 5s2 4 4 4c-3 0-4-2-4-5v8h-2V14c0 3-1 5-4 5 2 0 4-1 4-4s-2-5-5-5c3 0 5-2 5-6zm0 0c0 4-2 6-5 6 3 0 5 2 5 5"/></svg>`,
+            "🌙": `<svg class="token-svg" viewBox="0 0 24 24" style="width:100%;height:100%;fill:currentColor;"><path d="M12 3a9 9 0 1 0 9 9 9.07 9.07 0 0 0-.25-2 7 7 0 1 1-6.75-6.75A9.07 9.07 0 0 0 12 3z"/></svg>`
+        };
+
+        const TokenColors = ["#d4af37", "#2ecc71", "#e74c3c", "#3498db", "#9b59b6", "#e67e22"];
+
+        let setupPlayersList = [
+            { name: "أحمد", isAI: false, aiDifficulty: "medium", token: "🕊️", color: "#d4af37" },
+            { name: "الكمبيوتر (سهل)", isAI: true, aiDifficulty: "easy", token: "🔑", color: "#2ecc71" },
+            { name: "الكمبيوتر (متوسط)", isAI: true, aiDifficulty: "medium", token: "🕌", color: "#e74c3c" },
+            { name: "الكمبيوتر (صعب)", isAI: true, aiDifficulty: "hard", token: "🌴", color: "#3498db" }
+        ];
+
+        // Particle System variables
+        let canvas = document.getElementById('particle-canvas');
+        let pCtx = canvas.getContext('2d');
+        let particles = [];
+
+        window.addEventListener('load', () => {
+            renderLobbyConfig();
+            setupCanvasSize();
+            animateParticles();
+            window.addEventListener('resize', setupCanvasSize);
+        });
+
+        function setupCanvasSize() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+
+        // Emit golden confetti particles
+        function emitCelebrationParticles() {
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() * 8 - 4),
+                    vy: (Math.random() * 8 - 6),
+                    alpha: 1,
+                    color: `hsl(${45 + Math.random()*15}, 100%, ${50 + Math.random()*25}%)`,
+                    size: Math.random() * 5 + 3
+                });
+            }
+        }
+
+        function animateParticles() {
+            pCtx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.15; // gravity
+                p.alpha -= 0.015;
+                
+                pCtx.globalAlpha = p.alpha;
+                pCtx.fillStyle = p.color;
+                pCtx.beginPath();
+                pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                pCtx.fill();
+                
+                if (p.alpha <= 0) {
+                    particles.splice(idx, 1);
+                }
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        // LOBBY CONFIGURATION MANAGEMENT
+        function renderLobbyConfig() {
+            const container = document.getElementById('players-config-container');
+            container.innerHTML = '';
+
+            for (let i = 0; i < 6; i++) {
+                const p = setupPlayersList[i] || { name: `لاعب ${i+1}`, isAI: true, aiDifficulty: "medium", token: Object.keys(TokenSVGs)[i % 6], color: TokenColors[i] };
+                const isEnabled = i < 4 || setupPlayersList[i] !== undefined;
+
+                const row = document.createElement('div');
+                row.className = `player-config-row ${isEnabled ? '' : 'disabled'}`;
+                row.id = `row-config-${i}`;
+
+                row.innerHTML = `
+                    <span class="player-number">#${i+1}</span>
+                    <input type="text" class="player-name-input" value="${p.name}" id="name-input-${i}" onchange="updateSetupPlayer(${i}, 'name', this.value)">
+                    
+                    <select class="player-type-select" onchange="updateSetupPlayer(${i}, 'isAI', this.value)" id="type-select-${i}">
+                        <option value="human" ${!p.isAI ? 'selected' : ''}>لاعب حقيقي</option>
+                        <option value="ai" ${p.isAI ? 'selected' : ''}>ذكاء اصطناعي</option>
+                    </select>
+
+                    <select class="player-diff-select" id="diff-select-${i}" onchange="updateSetupPlayer(${i}, 'aiDifficulty', this.value)" style="display: ${p.isAI ? 'block' : 'none'};">
+                        <option value="easy" ${p.aiDifficulty === 'easy' ? 'selected' : ''}>سهل</option>
+                        <option value="medium" ${p.aiDifficulty === 'medium' ? 'selected' : ''}>متوسط</option>
+                        <option value="hard" ${p.aiDifficulty === 'hard' ? 'selected' : ''}>صعب</option>
+                    </select>
+
+                    <select class="player-token-select" onchange="updateSetupPlayer(${i}, 'token', this.value)">
+                        ${Object.keys(TokenSVGs).map(tok => `<option value="${tok}" ${p.token === tok ? 'selected' : ''}>${tok}</option>`).join('')}
+                    </select>
+
+                    <input type="color" value="${p.color}" style="width:40px;height:30px;border:1px solid var(--glass-border);background:none;cursor:pointer;" onchange="updateSetupPlayer(${i}, 'color', this.value)">
+
+                    <div class="player-row-actions">
+                        ${isEnabled && i >= 2 ? `
+                            <button onclick="toggleSetupRow(${i}, false)" style="background:var(--accent-red);border-color:var(--accent-red);padding:4px 8px;">حذف</button>
+                        ` : ''}
+                        ${!isEnabled ? `
+                            <button onclick="toggleSetupRow(${i}, true)" class="primary" style="padding:4px 8px;">إضافة</button>
+                        ` : ''}
+                    </div>
+                `;
+                container.appendChild(row);
+            }
+        }
+
+        function toggleSetupRow(index, enable) {
+            if (enable) {
+                setupPlayersList[index] = {
+                    name: `لاعب جديد`,
+                    isAI: true,
+                    aiDifficulty: "medium",
+                    token: Object.keys(TokenSVGs)[index % 6],
+                    color: TokenColors[index]
+                };
+            } else {
+                setupPlayersList.splice(index, 1);
+            }
+            renderLobbyConfig();
+        }
+
+        function updateSetupPlayer(index, field, value) {
+            if (!setupPlayersList[index]) return;
+            if (field === 'isAI') {
+                setupPlayersList[index].isAI = (value === 'ai');
+                document.getElementById(`diff-select-${index}`).style.display = (value === 'ai') ? 'block' : 'none';
+            } else if (field === 'name') {
+                setupPlayersList[index].name = value;
+            } else if (field === 'aiDifficulty') {
+                setupPlayersList[index].aiDifficulty = value;
+            } else if (field === 'token') {
+                setupPlayersList[index].token = value;
+            } else if (field === 'color') {
+                setupPlayersList[index].color = value;
+            }
+        }
+
+        function setGameMode(mode, btn) {
+            window.GazaGameInstance.gameMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // BOARD BUILDER & UI GRAPHICS
+        function renderBoardUI() {
+            const grid = document.getElementById('board-grid');
+            
+            // Delete old tiles, leaving only board center
+            const tiles = grid.querySelectorAll('.tile');
+            tiles.forEach(t => t.remove());
+
+            window.GazaGameInstance.board.forEach((tile, index) => {
+                const el = document.createElement('div');
+                el.className = 'tile';
+                el.id = `tile-${index}`;
+                
+                // Position grid columns/rows
+                const pos = getTileGridCoords(index);
+                el.style.gridRow = pos.r;
+                el.style.gridColumn = pos.c;
+
+                // Add direction and corner classes
+                if ([0, 10, 20, 30].includes(index)) {
+                    el.classList.add('tile-corner');
+                } else if (index > 0 && index < 10) {
+                    el.classList.add('tile-bottom-row');
+                } else if (index > 10 && index < 20) {
+                    el.classList.add('tile-left-col');
+                } else if (index > 20 && index < 30) {
+                    el.classList.add('tile-top-row');
+                } else if (index > 30 && index < 40) {
+                    el.classList.add('tile-right-col');
+                }
+
+                // Render internal structure
+                let contentHTML = '';
+                if (tile.type === "property") {
+                    contentHTML += `<div class="tile-color-bar" style="background-color: var(--group-${tile.group});">`;
+                    contentHTML += `<div class="tile-buildings" id="tile-buildings-${index}"></div>`;
+                    contentHTML += `</div>`;
+                }
+
+                contentHTML += `<div class="tile-title">${tile.name}</div>`;
+                
+                if (tile.price > 0) {
+                    contentHTML += `<div class="tile-price">${tile.price}₪</div>`;
+                }
+
+                contentHTML += `<div class="tile-tokens-container" id="tile-tokens-${index}"></div>`;
+                
+                el.innerHTML = contentHTML;
+                el.addEventListener('click', () => showPropertyDetails(index));
+                
+                grid.appendChild(el);
+            });
+
+            updateTokensUI();
+            updateBuildingIndicators();
+        }
+
+        function getTileGridCoords(index) {
+            if (index === 0) return { r: 11, c: 11 };
+            if (index === 10) return { r: 11, c: 1 };
+            if (index === 20) return { r: 1, c: 1 };
+            if (index === 30) return { r: 1, c: 11 };
+            
+            if (index > 0 && index < 10) return { r: 11, c: 11 - index };
+            if (index > 10 && index < 20) return { r: 11 - (index - 10), c: 1 };
+            if (index > 20 && index < 30) return { r: 1, c: 1 + (index - 20) };
+            return { r: 1 + (index - 30), c: 11 };
+        }
+
+        // Draw Player Tokens
+        function updateTokensUI() {
+            // Clear containers
+            for (let i = 0; i < 40; i++) {
+                const c = document.getElementById(`tile-tokens-${i}`);
+                if (c) c.innerHTML = '';
+            }
+
+            // Put active players in positions
+            window.GazaGameInstance.players.forEach(p => {
+                if (p.isBankrupt) return;
+                const container = document.getElementById(`tile-tokens-${p.position}`);
+                if (container) {
+                    const tok = document.createElement('div');
+                    tok.className = 'token';
+                    tok.style.backgroundColor = p.color;
+                    tok.style.color = getContrastColor(p.color);
+                    tok.innerHTML = TokenSVGs[p.token] || p.token;
+                    container.appendChild(tok);
+                }
+            });
+        }
+
+        // Refresh house indicators on board
+        function updateBuildingIndicators() {
+            window.GazaGameInstance.board.forEach((tile, index) => {
+                const container = document.getElementById(`tile-buildings-${index}`);
+                if (!container) return;
+                container.innerHTML = '';
+
+                if (tile.houses === 5) {
+                    container.innerHTML = `<span class="hotel-indicator"></span>`;
+                } else {
+                    for (let i = 0; i < tile.houses; i++) {
+                        container.innerHTML += `<span class="house-indicator"></span>`;
+                    }
+                }
+
+                // Add mortgaged overlay class
+                const tileEl = document.getElementById(`tile-${index}`);
+                if (tileEl) {
+                    if (tile.mortgaged) {
+                        tileEl.classList.add('mortgaged');
+                    } else {
+                        tileEl.classList.remove('mortgaged');
+                    }
+                }
+            });
+        }
+
+        // HELPER FUNCTIONS
+        function getContrastColor(hex) {
+            const r = parseInt(hex.substr(1,2),16);
+            const g = parseInt(hex.substr(3,2),16);
+            const b = parseInt(hex.substr(5,2),16);
+            const yiq = ((r*299)+(g*587)+(b*114))/1000;
+            return (yiq >= 128) ? 'black' : 'white';
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ACTION BUTTON TRIGGERS
+        function startGame() {
+            // Setup sound engine contexts on user click
+            if (window.gazaSounds) window.gazaSounds.initCtx();
+            
+            const activeConfigs = setupPlayersList.filter((_, idx) => {
+                const el = document.getElementById(`row-config-${idx}`);
+                return el && !el.classList.contains('disabled');
+            });
+
+            if (activeConfigs.length < 2) {
+                alert("يجب اختيار لاعبين اثنين على الأقل لبدء اللعبة!");
+                return;
+            }
+
+            window.GazaGameInstance.setupPlayers(activeConfigs);
+            
+            document.getElementById('lobby-screen').classList.remove('active');
+            document.getElementById('game-screen').classList.add('active');
+            
+            renderBoardUI();
+            updateScoreboardUI();
+            updateLogUI();
+        }
+
+        // Unified token jumping animation and final state resolution
+        async function runMoveAndResolve(player, res) {
+            if (res.jailed) {
+                updateGameplayUI();
+                return;
+            }
+
+            if (res.inJail) {
+                updateGameplayUI();
+                return;
+            }
+
+            const steps = (res.targetPos - res.oldPos + 40) % 40;
+            let curr = res.oldPos;
+            
+            for (let s = 1; s <= steps; s++) {
+                curr = (curr + 1) % 40;
+                player.position = curr;
+                updateTokensUI();
+                
+                const container = document.getElementById(`tile-tokens-${curr}`);
+                const tokenEl = container ? container.querySelector('.token') : null;
+                if (tokenEl) {
+                    tokenEl.classList.add('token-moving');
+                }
+                
+                if (window.gazaSounds) window.gazaSounds.playDiceRoll();
+                await sleep(250);
+            }
+
+            // Call resolveLanding inside state machine
+            window.GazaGameInstance.resolveLanding(player, res.targetPos, res.targetPos < res.oldPos);
+            updateGameplayUI();
+        }
+
+        // Simulated/Animated Dice roll for Human Players
+        async function triggerRoll() {
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            if (p.isAI || window.GazaGameInstance.hasRolled) return;
+
+            if (window.gazaSounds) window.gazaSounds.playDiceRoll();
+
+            const rollBtn = document.getElementById('main-roll-btn');
+            rollBtn.disabled = true;
+
+            const die1El = document.getElementById('die1');
+            const die2El = document.getElementById('die2');
+            die1El.classList.add('rolling');
+            die2El.classList.add('rolling');
+
+            // Quick shuffling animation
+            let interval = setInterval(() => {
+                die1El.innerText = Math.floor(Math.random() * 6) + 1;
+                die2El.innerText = Math.floor(Math.random() * 6) + 1;
+            }, 60);
+
+            await sleep(600);
+            clearInterval(interval);
+
+            die1El.classList.remove('rolling');
+            die2El.classList.remove('rolling');
+
+            const res = window.GazaGameInstance.rollDice();
+            if (res) {
+                await runMoveAndResolve(p, res);
+            }
+            
+            rollBtn.disabled = false;
+        }
+
+        function triggerEndTurn() {
+            window.GazaGameInstance.endTurn();
+            const rollBtn = document.getElementById('main-roll-btn');
+            rollBtn.innerText = "🎲 إرمِ النرد";
+            rollBtn.setAttribute("onclick", "triggerRoll()");
+            updateGameplayUI();
+        }
+
+        // Automated AI Turn Runner in the UI Thread
+        let aiRunning = false;
+        async function runAITurn() {
+            if (aiRunning) return;
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            if (!p || !p.isAI || p.isBankrupt || window.GazaGameInstance.hasRolled) return;
+            aiRunning = true;
+
+            // Wait a moment for pacing
+            await sleep(1500);
+
+            // 1. Jail Decision
+            if (p.inJail) {
+                window.GazaGameInstance.aiJailDecision(p);
+                if (!p.inJail) {
+                    // Out of jail (paid), proceed to normal roll
+                    await sleep(1000);
+                } else {
+                    // Stayed in jail (failed roll / didn't pay), turn ends
+                    aiRunning = false;
+                    updateGameplayUI();
+                    return;
+                }
+            }
+
+            // 2. Dice Roll Animation
+            if (window.gazaSounds) window.gazaSounds.playDiceRoll();
+            const die1El = document.getElementById('die1');
+            const die2El = document.getElementById('die2');
+            die1El.classList.add('rolling');
+            die2El.classList.add('rolling');
+
+            let interval = setInterval(() => {
+                die1El.innerText = Math.floor(Math.random() * 6) + 1;
+                die2El.innerText = Math.floor(Math.random() * 6) + 1;
+            }, 60);
+
+            await sleep(650);
+            clearInterval(interval);
+            die1El.classList.remove('rolling');
+            die2El.classList.remove('rolling');
+
+            const res = window.GazaGameInstance.rollDice();
+            if (res) {
+                await runMoveAndResolve(p, res);
+            }
+
+            // Pacing pause
+            await sleep(1800);
+
+            // 3. AI End Turn trigger (if double rolled, they will roll again, otherwise end turn)
+            if (window.GazaGameInstance.hasRolled && window.GazaGameInstance.doublesCount === 0) {
+                window.GazaGameInstance.endTurn();
+            }
+
+            aiRunning = false;
+            updateGameplayUI();
+        }
+
+        // DRAW PANELS AND GENERAL STATE REFRESH
+        function updateGameplayUI() {
+            updateScoreboardUI();
+            updateLogUI();
+            updateBuildingIndicators();
+            updateTokensUI();
+            
+            // Update button status
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            const rollBtn = document.getElementById('main-roll-btn');
+            
+            if (p.isAI) {
+                rollBtn.disabled = true;
+                rollBtn.innerText = "الذكاء الاصطناعي يلعب...";
+                // Schedule AI turn automatically
+                if (window.GazaGameInstance.gameStarted) {
+                    runAITurn();
+                }
+            } else {
+                rollBtn.disabled = false;
+                if (window.GazaGameInstance.hasRolled && window.GazaGameInstance.doublesCount === 0) {
+                    rollBtn.innerText = "إنهاء الدور";
+                    rollBtn.setAttribute("onclick", "triggerEndTurn()");
+                } else {
+                    rollBtn.innerText = "🎲 إرمِ النرد";
+                    rollBtn.setAttribute("onclick", "triggerRoll()");
+                }
+            }
+
+            // Check if player in debt
+            if (p.money < 0 && !p.isAI && !p.isBankrupt) {
+                showModal('bankruptcy-modal');
+            } else {
+                closeModal('bankruptcy-modal');
+            }
+
+            // Check if auction is active
+            if (window.GazaGameInstance.currentAuction) {
+                showAuctionModal();
+            } else {
+                closeModal('auction-modal');
+            }
+
+            // Check if active card drawn (handle auto resolution for AI)
+            if (window.GazaGameInstance.activeCard) {
+                showCardDrawModal();
+                if (p.isAI) {
+                    setTimeout(() => {
+                        confirmCardResolution();
+                    }, 2200);
+                }
+            } else {
+                closeModal('card-modal');
+            }
+        }
+
+        function updateScoreboardUI() {
+            const container = document.getElementById('players-list-ui');
+            container.innerHTML = '';
+            
+            const activeTurnIdx = window.GazaGameInstance.turnIndex;
+            
+            // Turn indicator
+            const currentP = window.GazaGameInstance.players[activeTurnIdx];
+            document.getElementById('turn-display-badge').innerText = `دور: ${currentP ? currentP.name : '-'}`;
+
+            window.GazaGameInstance.players.forEach(p => {
+                const netWorth = window.GazaGameInstance.calculateNetWorth(p);
+                const propertiesOwned = window.GazaGameInstance.board.filter(t => t.owner === p.id);
+                
+                const card = document.createElement('div');
+                card.className = `player-card ${p.id === activeTurnIdx ? 'active-turn' : ''} ${p.isBankrupt ? 'bankrupt' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="player-card-header">
+                        <div class="player-info-left">
+                            <div class="player-avatar" style="border-color:${p.color};">${p.token}</div>
+                            <div>
+                                <span class="player-name">${p.name}</span>
+                                <span class="player-role-badge">${p.isAI ? `آلي (${getDifficultyAr(p.aiDifficulty)})` : 'بشري'}</span>
+                            </div>
+                        </div>
+                        <div class="player-money">${p.money} ₪</div>
+                    </div>
+                    
+                    <div class="player-card-details">
+                        <span>الشبكة الكلية: ${netWorth} شيكل</span>
+                        <span>ممتلكات: ${propertiesOwned.length}</span>
+                    </div>
+
+                    <div class="player-assets-icons">
+                        ${propertiesOwned.map(t => `<span class="asset-color-dot" style="background-color: ${t.type === 'property' ? `var(--group-${t.group})` : '#e67e22'};" title="${t.name}"></span>`).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function getDifficultyAr(diff) {
+            if (diff === 'easy') return 'سهل';
+            if (diff === 'medium') return 'متوسط';
+            return 'صعب';
+        }
+
+        function updateLogUI() {
+            const container = document.getElementById('log-feed-ui');
+            container.innerHTML = window.GazaGameInstance.log.slice().reverse().map(l => `
+                <div class="log-item ${l.type}">
+                    <span style="color:var(--primary-gold);font-size:10px;display:block;">[${l.time}]</span>
+                    ${l.text}
+                </div>
+            `).join('');
+        }
+
+        // POPUP MODALS RESOLVERS
+        function showModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // Property sheet details modal
+        function showPropertyDetails(tileIndex) {
+            const tile = window.GazaGameInstance.board[tileIndex];
+            const activePlayer = window.GazaGameInstance.getCurrentPlayer();
+            
+            document.getElementById('prop-modal-title').innerText = tile.name;
+            const container = document.getElementById('property-card-content');
+            
+            let html = '';
+            
+            if (tile.type === "property") {
+                const hasMonopoly = window.GazaGameInstance.checkColorMonopoly(tile.owner, tile.group);
+                
+                html = `
+                    <div class="property-card-view">
+                        <div class="property-card-header" style="background-color: var(--group-${tile.group});">
+                            سند ملكية: ${tile.name}
+                        </div>
+                        <div class="property-card-body">
+                            <div class="property-rent-row">
+                                <span>الإيجار الأساسي:</span>
+                                <span>${tile.rent[0]} شيكل</span>
+                            </div>
+                            <div class="property-rent-row">
+                                <span>مع المجموعة كاملة (مضاعف):</span>
+                                <span>${tile.rent[0] * 2} شيكل</span>
+                            </div>
+                            <div class="property-rent-row">
+                                <span>مع بيت واحد:</span>
+                                <span>${tile.rent[1]} شيكل</span>
+                            </div>
+                            <div class="property-rent-row">
+                                <span>مع بيتين اثنين:</span>
+                                <span>${tile.rent[2]} شيكل</span>
+                            </div>
+                            <div class="property-rent-row">
+                                <span>مع ثلاثة بيوت:</span>
+                                <span>${tile.rent[3]} شيكل</span>
+                            </div>
+                            <div class="property-rent-row">
+                                <span>مع أربعة بيوت:</span>
+                                <span>${tile.rent[4]} شيكل</span>
+                            </div>
+                            <div class="property-rent-row" style="color:var(--accent-red);font-weight:bold;">
+                                <span>مع فندق كامل:</span>
+                                <span>${tile.rent[5]} شيكل</span>
+                            </div>
+                            <div style="margin-top:10px;text-align:center;font-size:10px;color:#777;border-top:1px solid #eee;padding-top:5px;">
+                                تكلفة تشييد البيت: ${tile.houseCost} شيكل <br>
+                                قيمة الرهن العقاري: ${Math.floor(tile.price / 2)} شيكل
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (tile.type === "station") {
+                html = `
+                    <div class="property-card-view" style="border-color:#e67e22;">
+                        <div class="property-card-header" style="background-color:#e67e22;">
+                            مرافق المعابر والموانئ
+                        </div>
+                        <div class="property-card-body">
+                            <div class="property-rent-row"><span>معبر/ميناء واحد:</span><span>25 شيكل</span></div>
+                            <div class="property-rent-row"><span>معبرين اثنين:</span><span>50 شيكل</span></div>
+                            <div class="property-rent-row"><span>ثلاثة معابر:</span><span>100 شيكل</span></div>
+                            <div class="property-rent-row"><span>أربعة معابر/موانئ:</span><span>200 شيكل</span></div>
+                        </div>
+                    </div>
+                `;
+            } else if (tile.type === "utility") {
+                html = `
+                    <div class="property-card-view" style="border-color:#3498db;">
+                        <div class="property-card-header" style="background-color:#3498db;">
+                            مصلحة المرافق العامة
+                        </div>
+                        <div class="property-card-body" style="font-size:12px;">
+                            إذا كنت تمتلك مرفقاً واحداً، الإيجار هو 4 أضعاف قيمة النرد. <br>
+                            إذا كنت تمتلك المرفقين معاً، الإيجار هو 10 أضعاف قيمة النرد.
+                        </div>
+                    </div>
+                `;
+            } else {
+                html = `<p style="text-align:center;padding:20px;">[${tile.name}] - ${tile.description || ''}</p>`;
+            }
+
+            container.innerHTML = html;
+
+            // Handle actions row buttons
+            const btnBuy = document.getElementById('btn-buy-prop');
+            const btnAuction = document.getElementById('btn-auction-prop');
+            const btnBuild = document.getElementById('btn-build-prop');
+            const btnMortgage = document.getElementById('btn-mortgage-prop');
+
+            // Hide/Show context buttons
+            if (tile.price > 0 && tile.owner === null) {
+                btnBuy.style.display = (activePlayer.position === tileIndex && !window.GazaGameInstance.hasRolled) ? 'none' : 'block'; 
+                // Allow buy only if player is currently landed here this turn
+                btnBuy.style.display = (activePlayer.position === tileIndex && window.GazaGameInstance.hasRolled && activePlayer.id === window.GazaGameInstance.turnIndex) ? 'block' : 'none';
+                btnAuction.style.display = btnBuy.style.display;
+                btnBuild.style.display = 'none';
+                btnMortgage.style.display = 'none';
+            } else if (tile.owner === activePlayer.id && activePlayer.id === window.GazaGameInstance.turnIndex) {
+                btnBuy.style.display = 'none';
+                btnAuction.style.display = 'none';
+                btnBuild.style.display = tile.type === 'property' ? 'block' : 'none';
+                btnMortgage.style.display = 'block';
+                btnMortgage.innerText = tile.mortgaged ? "فك الرهن" : "رهن العقار";
+            } else {
+                btnBuy.style.display = 'none';
+                btnAuction.style.display = 'none';
+                btnBuild.style.display = 'none';
+                btnMortgage.style.display = 'none';
+            }
+
+            showModal('property-modal');
+        }
+
+        function confirmPropertyPurchase() {
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            const tile = window.GazaGameInstance.board[p.position];
+            const success = window.GazaGameInstance.buyProperty(p, tile);
+            
+            closeModal('property-modal');
+            updateGameplayUI();
+            if (success) {
+                emitCelebrationParticles();
+            }
+        }
+
+        function confirmPropertyAuction() {
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            window.GazaGameInstance.startAuction(p.position);
+            closeModal('property-modal');
+            updateGameplayUI();
+        }
+
+        // Draw active chance/chest card
+        function showCardDrawModal() {
+            const card = window.GazaGameInstance.activeCard;
+            if (!card) return;
+
+            const container = document.getElementById('card-draw-container');
+            container.innerHTML = `
+                <div class="card-draw-box ${card.type}">
+                    <div class="card-draw-title">${card.type === 'chance' ? 'بطاقة الفرصة' : 'صندوق المجتمع'}</div>
+                    <div class="card-draw-desc">${card.text}</div>
+                    <button class="primary" style="margin: 0 auto; display: block;" onclick="confirmCardResolution()">موافق</button>
+                </div>
+            `;
+            showModal('card-modal');
+        }
+
+        function confirmCardResolution() {
+            window.GazaGameInstance.resolveActiveCard();
+            closeModal('card-modal');
+            updateGameplayUI();
+        }
+
+        // LIVE AUCTION UI MANAGEMENT
+        function showAuctionModal() {
+            const auction = window.GazaGameInstance.currentAuction;
+            if (!auction) return;
+
+            const tile = window.GazaGameInstance.board[auction.tileIndex];
+            document.getElementById('auction-tile-name').innerText = tile.name;
+            document.getElementById('auction-price-val').innerText = `${auction.currentBid} شيكل`;
+            
+            const leader = auction.highestBidderId !== null ? window.GazaGameInstance.players[auction.highestBidderId] : null;
+            document.getElementById('auction-highest-bidder-name').innerText = leader ? `أعلى مزايد حالي: ${leader.name}` : "لا يوجد مزايدين بعد";
+
+            const container = document.getElementById('auction-bidders-container');
+            container.innerHTML = '';
+
+            window.GazaGameInstance.players.forEach(p => {
+                if (p.isBankrupt) return;
+                
+                const isFolded = !auction.activeBidders.includes(p.id);
+                const activeBiddersCount = auction.activeBidders.length;
+                const turnId = auction.activeBidders[auction.turnIndex];
+                const isHisTurn = (p.id === turnId);
+
+                const row = document.createElement('div');
+                row.className = `auction-bidder-row ${isFolded ? 'folded' : ''} ${auction.highestBidderId === p.id ? 'highest-bidder' : ''}`;
+                
+                row.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="player-avatar" style="border-color:${p.color};width:25px;height:25px;font-size:12px;">${p.token}</span>
+                        <span>${p.name} ${isHisTurn ? '<span style="color:var(--primary-gold);font-size:10px;">(دوره المزايدة)</span>' : ''}</span>
+                    </div>
+                    <div>
+                        ${isFolded ? '<span style="color:var(--accent-red);font-size:12px;">منسحب</span>' : `رصيده: ${p.money} ₪`}
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            // Adjust manual panel for humans
+            const activeBidderId = auction.activeBidders[auction.turnIndex];
+            const activePlayer = window.GazaGameInstance.players[activeBidderId];
+            const manualRow = document.getElementById('auction-manual-bid-row');
+
+            if (activePlayer && !activePlayer.isAI && activePlayer.id === activeBidderId) {
+                manualRow.style.display = 'flex';
+                document.getElementById('manual-bid-amount').value = auction.currentBid + 10;
+                document.getElementById('manual-bid-amount').min = auction.currentBid + 10;
+            } else {
+                manualRow.style.display = 'none';
+            }
+
+            showModal('auction-modal');
+        }
+
+        function submitManualBid() {
+            const bidVal = parseInt(document.getElementById('manual-bid-amount').value);
+            const auction = window.GazaGameInstance.currentAuction;
+            if (!auction) return;
+            const bidderId = auction.activeBidders[auction.turnIndex];
+            
+            window.GazaGameInstance.placeBid(bidderId, bidVal);
+            updateGameplayUI();
+        }
+
+        function submitManualFold() {
+            const auction = window.GazaGameInstance.currentAuction;
+            if (!auction) return;
+            const bidderId = auction.activeBidders[auction.turnIndex];
+            
+            window.GazaGameInstance.foldBidder(bidderId);
+            updateGameplayUI();
+        }
+
+        // BUILD & UPGRADE MANAGEMENT
+        function manageBuilds() {
+            closeModal('property-modal');
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            const container = document.getElementById('build-properties-list');
+            container.innerHTML = '';
+
+            // Find all properties owned by player that belong to a monopoly color group
+            const properties = window.GazaGameInstance.board.filter(t => t.type === 'property' && t.owner === p.id);
+            
+            if (properties.length === 0) {
+                container.innerHTML = '<p style="text-align:center;padding:20px;">لا تمتلك أي عقارات قابلة للتشييد حالياً.</p>';
+            } else {
+                properties.forEach(tile => {
+                    const isMonopoly = window.GazaGameInstance.checkColorMonopoly(p.id, tile.group);
+                    
+                    const row = document.createElement('div');
+                    row.className = 'build-item';
+                    
+                    row.innerHTML = `
+                        <div class="build-item-info">
+                            <span class="build-item-dot" style="background-color: var(--group-${tile.group});"></span>
+                            <div>
+                                <div style="font-weight:bold;font-size:12px;">${tile.name}</div>
+                                <div style="font-size:10px;color:var(--text-muted);">
+                                    المنازل: ${tile.houses === 5 ? 'فندق' : `${tile.houses} من 4`} 
+                                    ${!isMonopoly ? '<span style="color:var(--accent-red);">(تحتاج المجموعة كاملة)</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="build-item-actions">
+                            <button onclick="triggerBuildHouse(${window.GazaGameInstance.board.indexOf(tile)})" ${!isMonopoly || tile.houses >= 5 || p.money < tile.houseCost ? 'disabled' : ''} style="padding:4px 10px;">ابنِ (+${tile.houseCost}₪)</button>
+                            <button onclick="triggerSellHouse(${window.GazaGameInstance.board.indexOf(tile)})" ${tile.houses === 0 ? 'disabled' : ''} style="padding:4px 10px;background:var(--accent-red);border-color:var(--accent-red);">بع (+${Math.floor(tile.houseCost/2)}₪)</button>
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+            }
+
+            showModal('build-modal');
+        }
+
+        function triggerBuildHouse(idx) {
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            const tile = window.GazaGameInstance.board[idx];
+            window.GazaGameInstance.buildHouse(p, tile);
+            manageBuilds();
+            updateGameplayUI();
+            emitCelebrationParticles();
+        }
+
+        function triggerSellHouse(idx) {
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            const tile = window.GazaGameInstance.board[idx];
+            window.GazaGameInstance.sellHouse(p, tile);
+            manageBuilds();
+            updateGameplayUI();
+        }
+
+        function manageMortgage() {
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            const tile = window.GazaGameInstance.board[p.position];
+            
+            if (tile.mortgaged) {
+                window.GazaGameInstance.unmortgageTile(p, tile);
+            } else {
+                window.GazaGameInstance.mortgageTile(p, tile);
+            }
+            closeModal('property-modal');
+            updateGameplayUI();
+        }
+
+        // QUICK TRADE UI
+        function showQuickTrade() {
+            closeModal('bankruptcy-modal');
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            
+            // Populate partner selector
+            const select = document.getElementById('trade-target-select');
+            select.innerHTML = '';
+            
+            window.GazaGameInstance.players.forEach(other => {
+                if (other.id !== p.id && !other.isBankrupt) {
+                    select.innerHTML += `<option value="${other.id}">${other.name}</option>`;
+                }
+            });
+
+            document.getElementById('trade-proposer-name').innerText = `عرضك أنت (${p.name})`;
+            
+            rebuildTradePanel();
+            showModal('trade-modal');
+        }
+
+        function rebuildTradePanel() {
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            const targetId = parseInt(document.getElementById('trade-target-select').value);
+            const target = window.GazaGameInstance.players[targetId];
+
+            if (!target) return;
+            document.getElementById('trade-target-name').innerText = `طلبك من الشريك (${target.name})`;
+
+            // Render proposer properties
+            const myContainer = document.getElementById('trade-my-assets-list');
+            myContainer.innerHTML = '';
+            
+            window.GazaGameInstance.board.forEach((tile, idx) => {
+                if (tile.owner === p.id) {
+                    myContainer.innerHTML += `
+                        <div class="trade-asset-item" onclick="toggleTradeProperty(this, ${idx})">
+                            <span style="background-color: var(--group-${tile.group});width:10px;height:10px;border-radius:50%;display:inline-block;"></span>
+                            ${tile.name}
+                        </div>
+                    `;
+                }
+            });
+
+            // Render target properties
+            const targetContainer = document.getElementById('trade-target-assets-list');
+            targetContainer.innerHTML = '';
+
+            window.GazaGameInstance.board.forEach((tile, idx) => {
+                if (tile.owner === target.id) {
+                    targetContainer.innerHTML += `
+                        <div class="trade-asset-item" onclick="toggleTradeProperty(this, ${idx})">
+                            <span style="background-color: var(--group-${tile.group});width:10px;height:10px;border-radius:50%;display:inline-block;"></span>
+                            ${tile.name}
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function toggleTradeProperty(el, idx) {
+            el.classList.toggle('selected');
+        }
+
+        function submitTradeProposal() {
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            const targetId = parseInt(document.getElementById('trade-target-select').value);
+            const myCash = parseInt(document.getElementById('trade-my-cash').value) || 0;
+            const targetCash = parseInt(document.getElementById('trade-target-cash').value) || 0;
+
+            // Get selected properties
+            const myProps = [];
+            document.getElementById('trade-my-assets-list').querySelectorAll('.trade-asset-item.selected').forEach(el => {
+                const name = el.innerText.trim();
+                const tileIdx = window.GazaGameInstance.board.findIndex(t => t.name === name);
+                if (tileIdx !== -1) myProps.push(tileIdx);
+            });
+
+            const targetProps = [];
+            document.getElementById('trade-target-assets-list').querySelectorAll('.trade-asset-item.selected').forEach(el => {
+                const name = el.innerText.trim();
+                const tileIdx = window.GazaGameInstance.board.findIndex(t => t.name === name);
+                if (tileIdx !== -1) targetProps.push(tileIdx);
+            });
+
+            closeModal('trade-modal');
+
+            // Dispatch trade proposal
+            window.GazaGameInstance.proposeTrade(p.id, targetId, myCash, myProps, targetCash, targetProps);
+            
+            // Check if trade proposal popped up modal for incoming trade (if target is human)
+            const trade = window.GazaGameInstance.currentTrade;
+            if (trade) {
+                const targetPlayer = window.GazaGameInstance.players[trade.targetId];
+                if (!targetPlayer.isAI) {
+                    showTradeOfferReceiptModal();
+                }
+            }
+            updateGameplayUI();
+        }
+
+        function showTradeOfferReceiptModal() {
+            const t = window.GazaGameInstance.currentTrade;
+            if (!t) return;
+            
+            const proposer = window.GazaGameInstance.players[t.proposerId];
+            const propList = t.offerProperties.map(i => window.GazaGameInstance.board[i].name).join(', ');
+            const reqList = t.requestProperties.map(i => window.GazaGameInstance.board[i].name).join(', ');
+
+            document.getElementById('trade-offer-text').innerHTML = `
+                يقترح اللاعب <strong>${proposer.name}</strong> عقد صفقة تداول معك: <br><br>
+                💵 <strong>يقدم لك:</strong> ${t.offerCash} شيكل نقداً ${propList ? ` بالإضافة لعقارات: [${propList}]` : ''} <br>
+                💸 <strong>يطلب منك:</strong> ${t.requestCash} شيكل نقداً ${reqList ? ` بالإضافة لعقارات: [${reqList}]` : ''}
+            `;
+            showModal('trade-offer-modal');
+        }
+
+        function acceptIncomingTrade() {
+            window.GazaGameInstance.acceptTrade();
+            closeModal('trade-offer-modal');
+            updateGameplayUI();
+        }
+
+        function rejectIncomingTrade() {
+            window.GazaGameInstance.rejectTrade();
+            closeModal('trade-offer-modal');
+            updateGameplayUI();
+        }
+
+        // BANKRUPTCY PROCEDURES
+        function showBuildsFromBankruptcy() {
+            closeModal('bankruptcy-modal');
+            manageBuilds();
+        }
+
+        function confirmBankruptcyDeclaration() {
+            const p = window.GazaGameInstance.getCurrentPlayer();
+            window.GazaGameInstance.declareBankruptcy(p.id);
+            closeModal('bankruptcy-modal');
+            
+            // Trigger turn advance automatically to clean up
+            window.GazaGameInstance.hasRolled = true;
+            triggerEndTurn();
+        }
+
+        // SAVE, LOAD, UNDO ACTION TRIGGERS
+        function triggerSave() {
+            window.GazaGameInstance.saveState();
+            alert("تم حفظ اللعبة بنجاح في متصفحك!");
+        }
+
+        function triggerLoad() {
+            const success = window.GazaGameInstance.loadSavedGame();
+            if (success) {
+                document.getElementById('lobby-screen').classList.remove('active');
+                document.getElementById('game-screen').classList.add('active');
+                renderBoardUI();
+                updateGameplayUI();
+            } else {
+                alert("لم يتم العثور على ألعاب محفوظة مسبقاً!");
+            }
+        }
+
+        function triggerUndo() {
+            const success = window.GazaGameInstance.undoLastMove();
+            if (success) {
+                renderBoardUI();
+                updateGameplayUI();
+            }
+        }
+
+        // SETTINGS CONTROL SYSTEM
+        function toggleSFX(enabled) {
+            window.GazaGameInstance.sfxEnabled = enabled;
+            if (window.gazaSounds) window.gazaSounds.sfxEnabled = enabled;
+        }
+
+        function toggleVoice(enabled) {
+            window.GazaGameInstance.voiceEnabled = enabled;
+            if (window.gazaSounds) window.gazaSounds.speechEnabled = enabled;
+        }
+
+        function changeTheme(val) {
+            window.GazaGameInstance.theme = val;
+            const r = document.documentElement;
+            if (val === 'classic') {
+                r.style.setProperty('--bg-main', '#112211');
+                r.style.setProperty('--primary-green', '#193319');
+                r.style.setProperty('--bg-board-center', 'rgba(25, 51, 25, 0.85)');
+                r.style.setProperty('--primary-gold', '#c5a059');
+            } else if (val === 'light') {
+                r.style.setProperty('--bg-main', '#f5f6fa');
+                r.style.setProperty('--primary-green', '#ffffff');
+                r.style.setProperty('--bg-board-center', 'rgba(255, 255, 255, 0.95)');
+                r.style.setProperty('--primary-gold', '#d4af37');
+                r.style.setProperty('--text-light', '#1e272e');
+                r.style.setProperty('--text-muted', '#808e9b');
+                r.style.setProperty('--glass-bg', 'rgba(0, 0, 0, 0.03)');
+                r.style.setProperty('--glass-border', 'rgba(0, 0, 0, 0.1)');
+            } else {
+                // dark default
+                r.style.setProperty('--bg-main', '#061f12');
+                r.style.setProperty('--primary-green', '#0b2b1b');
+                r.style.setProperty('--bg-board-center', 'rgba(10, 42, 26, 0.85)');
+                r.style.setProperty('--primary-gold', '#d4af37');
+                r.style.setProperty('--text-light', '#f5f5f5');
+                r.style.setProperty('--text-muted', '#bdc3c7');
+                r.style.setProperty('--glass-bg', 'rgba(255, 255, 255, 0.04)');
+                r.style.setProperty('--glass-border', 'rgba(212, 175, 55, 0.15)');
+            }
+        }
+    </script>
+</body>
+</html>
